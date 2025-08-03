@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Early Cancer Diagnosis Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --sidebar-width: 280px;
+        }
+
+        [data-bs-theme="dark"] {
+            --glass-bg: rgba(15, 23, 42, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--bs-border-color);
+            z-index: 1050;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Sidebar */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+        }
+
+        /* Main Content Layout */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper {
+                margin-left: 0;
+            }
+        }
+
+        /* Chat Container - Fixed height with proper spacing */
+        .chat-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 140px; /* Space for input */
+            max-height: calc(100vh - 80px); /* Account for header */
+        }
+
+        /* Input Container - Always at bottom */
+        .input-container {
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--bs-border-color);
+            z-index: 1030;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .input-container {
+                left: 0;
+            }
+        }
+
+        /* Custom Styles */
+        .new-chat-btn {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .chat-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background-color: var(--bs-primary-bg-subtle);
+            border-color: var(--bs-primary);
+            transform: translateX(4px);
+        }
+
+        .chat-item.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .profile-section {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bs-secondary-bg);
+            border: 1px solid var(--bs-border-color);
+        }
+
+        .profile-section:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .profile-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border-radius: 50%;
+        }
+
+        .chat-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--bs-border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            height: 80px;
+        }
+
+        .chat-title {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .theme-toggle {
+            background: var(--bs-secondary-bg);
+            border: 1px solid var(--bs-border-color);
+            color: var(--bs-secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .message-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: var(--primary-gradient);
+        }
+
+        .assistant-avatar {
+            background: var(--success-gradient);
+        }
+
+        .example-prompt {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--bs-border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .example-prompt::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .example-prompt:hover {
+            transform: translateY(-8px);
+            border-color: var(--bs-primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .example-prompt:hover::before {
+            transform: scaleX(1);
+        }
+
+        .example-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .chat-input {
+            border: 2px solid var(--bs-border-color);
+            border-radius: 20px;
+            min-height: 60px;
+            max-height: 200px;
+            resize: none;
+            transition: all 0.3s ease;
+            padding-right: 70px;
+        }
+
+        .chat-input:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+
+        .send-button {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-button:disabled {
+            background: var(--bs-secondary);
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+            40% { opacity: 1; transform: scale(1); }
+        }
+
+        .scroll-to-bottom {
+            position: fixed;
+            bottom: 180px;
+            right: 32px;
+            width: 48px;
+            height: 48px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1040;
+        }
+
+        .scroll-to-bottom.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-to-bottom:hover {
+            transform: translateY(-4px) scale(1.1);
+        }
+
+        .disclaimer-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #fbbf24;
+        }
+
+        [data-bs-theme="dark"] .disclaimer-banner {
+            background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+            color: #fbbf24;
+            border-color: #92400e;
+        }
+
+        .sources {
+            background: var(--bs-info-bg-subtle);
+            border: 1px solid var(--bs-info-border-subtle);
+            color: var(--bs-info-text-emphasis);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome screen adjustments */
+        .welcome-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body data-bs-theme="light">
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 border-bottom">
+            <button class="btn new-chat-btn w-100 py-3 px-4 rounded-3 fw-semibold" id="newChatBtn">
+                <i class="fas fa-plus me-2"></i>
+                New Conversation
+            </button>
+        </div>
+        
+        <div class="flex-grow-1 p-4">
+            <div class="chat-item p-3 mb-2 rounded-3 d-flex align-items-center gap-3 active" data-chat="main">
+                <i class="fas fa-hospital-alt"></i>
+                <span>Early Cancer Diagnosis Guide</span>
+            </div>
+            <div class="chat-item p-3 mb-2 rounded-3 d-flex align-items-center gap-3" data-chat="screening">
+                <i class="fas fa-calendar-check"></i>
+                <span>Cancer Screening Guidelines</span>
+            </div>
+            <div class="chat-item p-3 mb-2 rounded-3 d-flex align-items-center gap-3" data-chat="risk">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Risk Factors Discussion</span>
+            </div>
+            <div class="chat-item p-3 mb-2 rounded-3 d-flex align-items-center gap-3" data-chat="treatment">
+                <i class="fas fa-chart-line"></i>
+                <span>Treatment Options Overview</span>
+            </div>
+        </div>
+        
+        <div class="p-4 border-top mt-auto">
+            <div class="profile-section p-3 rounded-4 d-flex align-items-center gap-3" id="profileSection">
+                <div class="profile-avatar">AR</div>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">Anas Raheem</div>
+                    <div class="small opacity-75">AI Developer & Designer</div>
+                </div>
+                <i class="fas fa-external-link-alt small opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <div class="chat-header d-flex align-items-center justify-content-between px-4">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-link d-md-none p-0 text-body" id="sidebarToggle">
+                    <i class="fas fa-bars fs-5"></i>
+                </button>
+                <div class="chat-title fs-4" id="chatTitle">
+                    <i class="fas fa-hospital-alt me-2"></i>
+                    Early Cancer Diagnosis Guide
+                </div>
+            </div>
+            <button class="btn theme-toggle p-3 rounded-3" id="themeToggle">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+
+        <!-- Chat Content -->
+        <div class="chat-content" id="chatContent">
+            <!-- Welcome Screen -->
+            <div class="welcome-content" id="welcomeScreen">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-hospital-alt me-3 text-primary"></i>
+                        <span class="chat-title">Early Cancer Diagnosis Guide</span>
+                    </h1>
+                    <p class="lead text-muted">
+                        Advanced AI-powered medical information assistant designed to help you understand cancer screening, symptoms, risk factors, and early detection strategies with evidence-based insights.
+                    </p>
+                </div>
+                
+                <div class="disclaimer-banner p-4 rounded-4 mb-5 text-center">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <strong>Medical Disclaimer:</strong> This tool provides educational information only and is not a substitute for professional medical advice, diagnosis, or treatment.
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="example-prompt p-4 rounded-4 h-100" data-prompt="What are the early warning signs of cancer that I should watch for?">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="example-icon">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <h5 class="mb-0 fw-semibold">Early Warning Signs</h5>
+                            </div>
+                            <p class="mb-0 text-muted">Learn about the key symptoms and warning signs that may indicate early-stage cancer development.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="example-prompt p-4 rounded-4 h-100" data-prompt="When should I start cancer screening and what tests are recommended?">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="example-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <h5 class="mb-0 fw-semibold">Screening Guidelines</h5>
+                            </div>
+                            <p class="mb-0 text-muted">Discover age-specific screening recommendations and which tests are right for your risk profile.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="example-prompt p-4 rounded-4 h-100" data-prompt="What are the main risk factors that increase cancer likelihood?">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="example-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h5 class="mb-0 fw-semibold">Risk Assessment</h5>
+                            </div>
+                            <p class="mb-0 text-muted">Understand modifiable and non-modifiable factors that influence your cancer risk.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="example-prompt p-4 rounded-4 h-100" data-prompt="How does early detection improve cancer treatment outcomes?">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="example-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h5 class="mb-0 fw-semibold">Treatment Outcomes</h5>
+                            </div>
+                            <p class="mb-0 text-muted">Explore the significant benefits of early cancer detection on survival rates and treatment success.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages will be added here -->
+        </div>
+    </div>
+
+    <!-- Scroll to Bottom Button -->
+    <button class="scroll-to-bottom d-flex align-items-center justify-content-center" id="scrollToBottom">
+        <i class="fas fa-arrow-down"></i>
+    </button>
+
+    <!-- Input Container -->
+    <div class="input-container">
+        <div class="container-fluid" style="max-width: 800px;">
+            <form id="chatForm">
+                <div class="position-relative">
+                    <textarea 
+                        class="form-control chat-input py-3 px-4" 
+                        id="messageInput" 
+                        placeholder="Ask me anything about cancer diagnosis, prevention, or screening..." 
+                        rows="1"
+                    ></textarea>
+                    <button type="submit" class="send-button d-flex align-items-center justify-content-center" id="sendButton">
+                        <i class="fas fa-paper-plane" id="sendIcon"></i>
+                        <div class="spinner-border spinner-border-sm d-none" id="loadingSpinner" style="width: 20px; height: 20px;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Application state
+        const app = {
+            isLoading: false,
+            messageHistory: []
+        };
+
+        // DOM elements
+        const elements = {
+            sidebar: document.getElementById('sidebar'),
+            sidebarOverlay: document.getElementById('sidebarOverlay'),
+            sidebarToggle: document.getElementById('sidebarToggle'),
+            chatContent: document.getElementById('chatContent'),
+            welcomeScreen: document.getElementById('welcomeScreen'),
+            chatForm: document.getElementById('chatForm'),
+            messageInput: document.getElementById('messageInput'),
+            sendButton: document.getElementById('sendButton'),
+            sendIcon: document.getElementById('sendIcon'),
+            loadingSpinner: document.getElementById('loadingSpinner'),
+            scrollToBottom: document.getElementById('scrollToBottom'),
+            themeToggle: document.getElementById('themeToggle'),
+            themeIcon: document.getElementById('themeIcon'),
+            chatTitle: document.getElementById('chatTitle'),
+            newChatBtn: document.getElementById('newChatBtn'),
+            profileSection: document.getElementById('profileSection')
+        };
+
+        // Theme management
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.body.setAttribute('data-bs-theme', newTheme);
+            elements.themeIcon.className = newTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            localStorage.setItem('theme', newTheme);
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-bs-theme', savedTheme);
+            elements.themeIcon.className = savedTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // Sidebar management
+        function toggleSidebar() {
+            elements.sidebar.classList.toggle('show');
+            elements.sidebarOverlay.classList.toggle('show');
+        }
+
+        function closeSidebar() {
+            elements.sidebar.classList.remove('show');
+            elements.sidebarOverlay.classList.remove('show');
+        }
+
+        // Scroll management
+        function scrollToBottomFunc() {
+            elements.chatContent.scrollTo({
+                top: elements.chatContent.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function handleScroll() {
+            const container = elements.chatContent;
+            const isScrolledUp = container.scrollTop < container.scrollHeight - container.clientHeight - 100;
+            const hasMessages = app.messageHistory.length > 0;
+            
+            if (isScrolledUp && hasMessages) {
+                elements.scrollToBottom.classList.add('show');
+            } else {
+                elements.scrollToBottom.classList.remove('show');
+            }
+        }
+
+        // Message formatting and display
+        function formatMessage(content) {
+            return content
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="fw-semibold">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^• (.+)$/gm, '<li class="mb-1">$1</li>')
+                .replace(/(<li>.*<\/li>)/s, '<ul class="list-unstyled ps-3">$1</ul>')
+                .replace(/\n\n/g, '</p><p class="mb-3">')
+                .replace(/^(.+)$/gm, '<p class="mb-3">$1</p>')
+                .replace(/<p class="mb-3"><ul>/g, '<ul>')
+                .replace(/<\/ul><\/p>/g, '</ul>')
+                .replace(/<p class="mb-3"><\/p>/g, '');
+        }
+
+        function addMessage(content, isUser = false, sources = []) {
+            // Hide welcome screen on first message
+            if (!elements.welcomeScreen.classList.contains('d-none')) {
+                elements.welcomeScreen.classList.add('d-none');
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'p-4 border-bottom fade-in';
+            
+            const containerDiv = document.createElement('div');
+            containerDiv.className = 'container-fluid';
+            containerDiv.style.maxWidth = '800px';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'd-flex gap-3';
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${isUser ? 'user-avatar' : 'assistant-avatar'}`;
+            avatar.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+            
+            const messageText = document.createElement('div');
+            messageText.className = 'flex-grow-1';
+            messageText.innerHTML = isUser ? content.replace(/\n/g, '<br>') : formatMessage(content);
+            
+            if (!isUser && sources.length > 0) {
+                const sourcesDiv = document.createElement('div');
+                sourcesDiv.className = 'sources p-3 rounded-3 mt-3';
+                sourcesDiv.innerHTML = `
+                    <i class="fas fa-link me-2"></i>
+                    <strong>Trusted Sources:</strong> ${sources.join(', ')}
+                `;
+                messageText.appendChild(sourcesDiv);
+            }
+            
+            messageContent.appendChild(avatar);
+            messageContent.appendChild(messageText);
+            containerDiv.appendChild(messageContent);
+            messageDiv.appendChild(containerDiv);
+            elements.chatContent.appendChild(messageDiv);
+            
+            app.messageHistory.push({ content, isUser, sources, timestamp: Date.now() });
+            
+            setTimeout(scrollToBottomFunc, 100);
+        }
+
+        function addTypingIndicator() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'p-4 border-bottom';
+            messageDiv.id = 'typingIndicator';
+            
+            const containerDiv = document.createElement('div');
+            containerDiv.className = 'container-fluid';
+            containerDiv.style.maxWidth = '800px';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'd-flex gap-3';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar assistant-avatar';
+            avatar.innerHTML = '<i class="fas fa-robot"></i>';
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator py-2';
+            typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            messageContent.appendChild(avatar);
+            messageContent.appendChild(typingDiv);
+            containerDiv.appendChild(messageContent);
+            messageDiv.appendChild(containerDiv);
+            elements.chatContent.appendChild(messageDiv);
+            
+            scrollToBottomFunc();
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function setLoading(loading) {
+            app.isLoading = loading;
+            elements.sendButton.disabled = loading;
+            elements.messageInput.disabled = loading;
+            
+            if (loading) {
+                elements.sendIcon.classList.add('d-none');
+                elements.loadingSpinner.classList.remove('d-none');
+                addTypingIndicator();
+            } else {
+                elements.sendIcon.classList.remove('d-none');
+                elements.loadingSpinner.classList.add('d-none');
+                removeTypingIndicator();
+            }
+        }
+
+        // AI responses
+        const responses = {
+            'warning signs': `**Early Cancer Warning Signs to Monitor:**
+
+**Physical Changes:**
+• **Unexplained weight loss** - Losing 10+ pounds without trying
+• **Persistent fatigue** - Extreme tiredness that doesn't improve with rest
+• **Unusual lumps or bumps** - New growths anywhere on the body
+• **Changes in bowel/bladder habits** - Persistent changes lasting weeks
+
+**Symptoms to Watch:**
+• **Persistent cough or hoarseness** - Lasting more than 3 weeks
+• **Unusual bleeding or discharge** - From any body opening
+• **Changes in moles** - Size, color, shape, or texture changes
+• **Difficulty swallowing** - Persistent trouble eating or drinking
+• **Persistent indigestion** - Ongoing stomach discomfort
+
+**Important:** These symptoms can have many causes. Early consultation with healthcare professionals is key for proper evaluation and peace of mind.`,
+            
+            'screening': `**Cancer Screening Guidelines by Age & Type:**
+
+**Breast Cancer:**
+• Ages 40-49: Discuss with doctor based on risk factors
+• Ages 50-74: Mammograms every 2 years
+• High risk: Earlier and more frequent screening
+
+**Cervical Cancer:**
+• Ages 21-29: Pap smears every 3 years
+• Ages 30-65: Pap + HPV test every 5 years
+
+**Colorectal Cancer:**
+• Ages 45-75: Colonoscopy every 10 years OR
+• Stool-based tests annually
+
+**Lung Cancer:**
+• Ages 50-80 with smoking history: Annual low-dose CT
+
+**Prostate Cancer:**
+• Ages 50+ (45+ for high risk): Discuss PSA testing
+
+**Remember:** Your doctor will personalize recommendations based on your family history, lifestyle, and individual risk factors.`,
+            
+            'risk factors': `**Major Cancer Risk Factors:**
+
+**Non-Modifiable Factors:**
+• **Age** - Risk increases significantly after 65
+• **Family history** - Inherited genetic mutations
+• **Gender** - Some cancers are gender-specific
+• **Ethnicity** - Certain populations have higher risks
+
+**Modifiable Lifestyle Factors:**
+• **Tobacco use** - Leading preventable cause
+• **Excessive alcohol** - Increases multiple cancer risks
+• **Obesity** - Linked to 13+ cancer types
+• **Poor diet** - Low fruits/vegetables, high processed foods
+• **Physical inactivity** - Sedentary lifestyle
+• **Sun exposure** - UV radiation damage
+• **Infections** - HPV, Hepatitis B/C, H. pylori
+
+**Good News:** Up to 40% of cancers are preventable through healthy lifestyle choices! Small changes can make a significant impact on your long-term health.`,
+            
+            'early detection': `**The Power of Early Cancer Detection:**
+
+**Survival Rate Improvements:**
+• **Breast Cancer:** 99% 5-year survival when caught early vs 27% when advanced
+• **Colorectal Cancer:** 90% survival rate for localized vs 14% for distant spread
+• **Cervical Cancer:** Nearly 100% curable when detected in pre-cancerous stages
+• **Skin Cancer:** 99% 5-year survival for early melanoma vs 27% for advanced
+
+**Treatment Benefits:**
+• **Less invasive procedures** - Often outpatient treatments
+• **Fewer side effects** - Gentler therapies with better outcomes
+• **Lower healthcare costs** - Early treatment is significantly more affordable
+• **Better quality of life** - Faster recovery and return to normal activities
+• **More treatment options** - Greater flexibility in therapeutic approaches
+
+**Key Insight:** Most cancers are highly treatable when detected early. Regular screening and awareness of warning signs can literally save lives and preserve quality of life.`
+        };
+
+        async function sendMessage(message) {
+            try {
+                setLoading(true);
+                
+                await new Promise(resolve => setTimeout(resolve, 2000 + Math.random() * 1000));
+                
+                const lowerMessage = message.toLowerCase();
+                let response;
+                
+                if (lowerMessage.includes('warning') || lowerMessage.includes('sign') || lowerMessage.includes('symptom')) {
+                    response = responses['warning signs'];
+                } else if (lowerMessage.includes('screening') || lowerMessage.includes('test') || lowerMessage.includes('when')) {
+                    response = responses['screening'];
+                } else if (lowerMessage.includes('risk') || lowerMessage.includes('factor') || lowerMessage.includes('cause')) {
+                    response = responses['risk factors'];
+                } else if (lowerMessage.includes('early') || lowerMessage.includes('detection') || lowerMessage.includes('outcome')) {
+                    response = responses['early detection'];
+                } else {
+                    response = `**Comprehensive Cancer Information:**
+
+I'm here to help you understand various aspects of cancer diagnosis, prevention, and early detection. I can provide detailed information about:
+
+• **Early warning signs** and symptoms to monitor
+• **Screening guidelines** by age and cancer type
+• **Risk factors** both modifiable and genetic
+• **Treatment outcomes** and survival statistics
+• **Prevention strategies** and lifestyle modifications
+
+Please feel free to ask specific questions about any of these topics. For example, you could ask about screening guidelines for your age group, warning signs for specific cancer types, or how lifestyle changes can reduce your risk.
+
+**Tip:** The more specific your question, the more detailed and helpful my response can be!`;
+                }
+                
+                const mockSources = ["Mayo Clinic", "American Cancer Society", "National Cancer Institute", "WHO Cancer Guidelines"];
+                addMessage(response, false, mockSources);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('I apologize, but I encountered an error. Please try again or consult a healthcare professional directly for immediate concerns.', false);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Auto-resize textarea
+        function autoResize() {
+            elements.messageInput.style.height = 'auto';
+            const newHeight = Math.min(elements.messageInput.scrollHeight, 200);
+            elements.messageInput.style.height = newHeight + 'px';
+        }
+
+        // Chat management
+        function startNewChat() {
+            // Clear all messages except welcome screen
+            elements.chatContent.innerHTML = '';
+            elements.chatContent.appendChild(elements.welcomeScreen);
+            elements.welcomeScreen.classList.remove('d-none');
+            
+            app.messageHistory = [];
+            elements.messageInput.value = '';
+            autoResize();
+            elements.scrollToBottom.classList.remove('show');
+            
+            // Update active chat item
+            document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+            document.querySelector('.chat-item[data-chat="main"]').classList.add('active');
+            
+            elements.chatTitle.innerHTML = `
+                <i class="fas fa-hospital-alt me-2"></i>
+                Early Cancer Diagnosis Guide
+            `;
+            
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+        }
+
+        function loadChat(type) {
+            const chatTitles = {
+                'main': 'Early Cancer Diagnosis Guide',
+                'screening': 'Cancer Screening Guidelines',
+                'risk': 'Risk Factors Discussion',
+                'treatment': 'Treatment Options Overview'
+            };
+            
+            elements.chatTitle.innerHTML = `
+                <i class="fas fa-hospital-alt me-2"></i>
+                ${chatTitles[type] || 'Early Cancer Diagnosis Guide'}
+            `;
+            
+            // Update active sidebar item
+            document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-chat="${type}"]`).classList.add('active');
+            
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+        }
+
+        function sendExamplePrompt(prompt) {
+            if (app.isLoading) return;
+            elements.messageInput.value = prompt;
+            handleFormSubmit();
+        }
+
+        async function handleFormSubmit() {
+            const message = elements.messageInput.value.trim();
+            if (!message || app.isLoading) return;
+            
+            addMessage(message, true);
+            elements.messageInput.value = '';
+            autoResize();
+            
+            await sendMessage(message);
+        }
+
+        // Event listeners
+        function initEventListeners() {
+            // Theme toggle
+            elements.themeToggle.addEventListener('click', toggleTheme);
+            
+            // Sidebar management
+            elements.sidebarToggle.addEventListener('click', toggleSidebar);
+            elements.sidebarOverlay.addEventListener('click', closeSidebar);
+            
+            // New chat button
+            elements.newChatBtn.addEventListener('click', startNewChat);
+            
+            // Profile section
+            elements.profileSection.addEventListener('click', () => {
+                window.open('https://www.linkedin.com/in/anasraheem/', '_blank');
+            });
+            
+            // Chat items
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const chatType = item.getAttribute('data-chat');
+                    loadChat(chatType);
+                });
+            });
+            
+            // Example prompts
+            document.addEventListener('click', (e) => {
+                const prompt = e.target.closest('.example-prompt');
+                if (prompt) {
+                    const promptText = prompt.getAttribute('data-prompt');
+                    sendExamplePrompt(promptText);
+                }
+            });
+            
+            // Form submission
+            elements.chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleFormSubmit();
+            });
+            
+            // Input handling
+            elements.messageInput.addEventListener('input', autoResize);
+            elements.messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !app.isLoading) {
+                    e.preventDefault();
+                    handleFormSubmit();
+                }
+            });
+            
+            // Scroll management
+            elements.chatContent.addEventListener('scroll', handleScroll);
+            elements.scrollToBottom.addEventListener('click', scrollToBottomFunc);
+            
+            // Window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    closeSidebar();
+                }
+            });
+        }
+
+        // Initialize application
+        function init() {
+            initTheme();
+            initEventListeners();
+            elements.messageInput.focus();
+        }
+
+        // Start the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
